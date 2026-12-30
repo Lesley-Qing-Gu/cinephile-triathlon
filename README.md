@@ -1,4 +1,4 @@
-# 影迷铁人三项
+# 影迷铁人三项（随机版）
 
 https://lesley-qing-gu.github.io/cinephile-triathlon/
 
