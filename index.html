@@ -979,19 +979,24 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
     const u = new URL(location.href);
     u.search = new URLSearchParams({ s: G.seed, r: pack([...G.vs, [G.name, total(), G.end.ms]].slice(-20)) });
     u.hash = "";
-    if (navigator.share && matchMedia("(pointer:coarse)").matches) {
-      try {
-        return await navigator.share({ title: "影迷铁人三项（随机版）", text: `我得了 ${total()} 分，同一套题，你来试试`, url: u.href });
-      } catch (e) {
-        if (e.name === "AbortError") return;
-      }
-    }
+    const text = `影迷铁人三项（随机版），我得了 ${total()} 分，同一套题你来试试 ${u.href}`;
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(u.href);
-      msg("链接复制好了", true);
+      await navigator.clipboard.writeText(text);
+      ok = true;
     } catch {
-      prompt("复制这个链接", u.href);
+      const a = document.createElement("textarea");
+      a.value = text;
+      a.readOnly = true;
+      a.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+      document.body.append(a);
+      a.select();
+      a.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+      a.remove();
     }
+    if (ok) main("已复制，去粘贴给朋友", share);
+    else prompt("复制这段发给朋友", text);
   }
   function final() {
     const e = G.end, a = [e.r1, e.r2, e.r3, e.bonus];
@@ -1003,7 +1008,7 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
       fresh(newSeed());
       go(0);
     }]]);
-    main("发给朋友，比同一套题", share);
+    main("复制链接，发给朋友比同一套题", share);
   }
   var opts = [];
   var sel = 0;
