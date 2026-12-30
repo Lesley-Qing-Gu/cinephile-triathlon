@@ -430,15 +430,8 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
     }
   };
   var ask4pool = ask4 ? /^[an]$/.test(query.get("m") || "") ? query.get("m") : "" : null;
-  var liked = () => {
-    try {
-      return localStorage.getItem(KEY + "-pool") === "n" ? "n" : "a";
-    } catch {
-      return "a";
-    }
-  };
   var G;
-  function fresh(seed, vs = [], pool = liked(), fixed = false) {
+  function fresh(seed, vs = [], pool = "a", fixed = false) {
     deal(seed, pool);
     let name = "";
     try {
@@ -460,7 +453,7 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
     }
   } catch {
   }
-  if (!G) fresh(ask4 || newSeed(), ask4 ? unpack(query.get("r") || "") : [], ask4 ? ask4pool : liked(), !!ask4);
+  if (!G) fresh(ask4 || newSeed(), ask4 ? unpack(query.get("r") || "") : [], ask4 ? ask4pool : "a", !!ask4);
   var save = () => {
     try {
       sessionStorage.setItem(KEY, JSON.stringify(G));
@@ -623,10 +616,6 @@ button.fill{width:100%;text-align:left}button.fill:hover{filter:brightness(1.06)
   }
   function pickPool(p) {
     if (G.step || G.fixed || G.pool === p) return;
-    try {
-      localStorage.setItem(KEY + "-pool", p);
-    } catch {
-    }
     G.pool = p;
     deal(G.seed, p);
     start();
